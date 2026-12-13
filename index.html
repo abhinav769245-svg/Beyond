@@ -1,0 +1,2964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beyond.</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #14141e;
+        color: #e4e0e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+          ellipse at 50% 35%,
+          #292331 0%,
+          #171721 56%,
+          #11121b 100%
+        );
+      }
+      .winter {
+        width: min(100%, 1120px);
+        height: min(100svh, 820px);
+        min-height: 280px;
+        display: flex;
+        flex-direction: column;
+        padding: clamp(16px, 3vw, 34px);
+        gap: clamp(12px, 2vh, 20px);
+      }
+      .top,
+      .bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(29px, 4.2vw, 48px);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      h1 span {
+        color: #e4ab8d;
+      }
+
+      /* Subtle atmospheric header extensions matching exact palette */
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .whisper-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        min-height: 34px;
+        border: 1px solid #3c3646;
+        border-radius: 999px;
+        background: rgba(34, 31, 43, 0.72);
+        color: #d5cddc;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition:
+          background 0.25s,
+          border-color 0.25s,
+          color 0.25s;
+      }
+      .whisper-trigger:hover {
+        background: #393241;
+        border-color: #938294;
+        color: #f6edf0;
+      }
+      .whisper-trigger .quill-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #e4ab8d;
+        opacity: 0.85;
+      }
+      .sound-toggle {
+        min-height: 34px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        border-color: #3c3646;
+        background: rgba(34, 31, 43, 0.72);
+        color: #bdb6c7;
+      }
+      .sound-toggle[aria-pressed="true"] {
+        border-color: #938294;
+        color: #f1c8b3;
+        background: #322c3b;
+      }
+      .sound-toggle svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .window {
+        position: relative;
+        flex: 1;
+        min-height: 150px;
+        isolation: isolate;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #777687;
+        border: 1px solid #827a8b;
+        box-shadow:
+          0 0 0 5px #1e1d29,
+          0 16px 70px #08081080,
+          inset 0 0 40px #09091280;
+      }
+      canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #glass {
+        touch-action: none;
+        cursor: crosshair;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .edge {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        box-shadow:
+          inset 0 0 32px 3px #14172e70,
+          inset 0 0 2px 1px #e7e5ef55;
+      }
+      .hint {
+        position: absolute;
+        left: 50%;
+        top: 75%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #f6edf0c9;
+        text-shadow: 0 1px 5px #292137;
+        font-size: 11px;
+        letter-spacing: 0.035em;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: opacity 0.45s;
+      }
+      .hint.hidden {
+        opacity: 0;
+      }
+      .hint-ring {
+        width: 17px;
+        height: 17px;
+        border: 1px dashed #fff9;
+        border-radius: 50%;
+      }
+
+      /* Unobtrusive Glassmorphic Reflection Composer Overlay */
+      .note-composer {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(17, 18, 27, 0.56);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .note-composer.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .note-card {
+        width: min(100%, 420px);
+        padding: 20px 22px;
+        border-radius: 12px;
+        background: rgba(29, 27, 39, 0.92);
+        border: 1px solid #565060;
+        box-shadow: 0 18px 50px rgba(8, 8, 16, 0.75);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .note-prompt {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: #e4ab8d;
+        line-height: 1.45;
+      }
+      .note-input {
+        width: 100%;
+        min-height: 76px;
+        resize: none;
+        padding: 11px 13px;
+        border-radius: 8px;
+        border: 1px solid #4c4557;
+        background: rgba(19, 19, 29, 0.75);
+        color: #f6edf0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .note-input::placeholder {
+        color: #888096;
+        font-style: italic;
+      }
+      .note-input:focus {
+        outline: 1px solid #e4ab8d;
+        border-color: #e4ab8d;
+      }
+      .note-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .note-meta {
+        font-size: 10px;
+        color: #aaa3b6;
+      }
+      .note-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-ghost {
+        min-height: 32px;
+        padding: 6px 11px;
+        background: transparent;
+        border-color: transparent;
+        color: #aaa3b6;
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: transparent;
+        color: #e4e0e5;
+      }
+      .btn-seal {
+        min-height: 32px;
+        padding: 6px 13px;
+        background: #342d3d;
+        border-color: #938294;
+        color: #f6edf0;
+      }
+      .btn-seal:hover {
+        background: #43394e;
+        border-color: #e4ab8d;
+      }
+
+      /* Subtle status toast inside window */
+      .pane-status {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(20, 20, 30, 0.55);
+        border: 1px solid rgba(231, 229, 239, 0.14);
+        color: #e4dfe8;
+        font-size: 10.5px;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        white-space: nowrap;
+      }
+      .pane-status.visible {
+        opacity: 1;
+      }
+
+      .bottom {
+        align-items: center;
+        min-height: 38px;
+      }
+      .bottom p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 11px;
+        color: #bdb6c7;
+        line-height: 1.4;
+      }
+      .dot {
+        width: 5px;
+        height: 5px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #cbbacb;
+        box-shadow: 0 0 9px #e4ab8d80;
+      }
+      button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        min-height: 40px;
+        white-space: nowrap;
+        border: 1px solid #565060;
+        border-radius: 7px;
+        color: #e4dfe8;
+        background: #282531;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #393241;
+        border-color: #938294;
+      }
+      button:focus-visible {
+        outline: 2px solid #e4ab8d;
+        outline-offset: 3px;
+      }
+      button svg {
+        width: 16px;
+        height: 16px;
+      }
+      @media (max-width: 480px) {
+        .winter {
+          padding: 18px 15px;
+          gap: 15px;
+        }
+        .window {
+          border-radius: 9px;
+        }
+        .bottom p {
+          font-size: 10px;
+        }
+        .whisper-trigger span.label-text {
+          max-width: 125px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      @media (max-height: 400px) and (orientation: landscape) {
+        .winter {
+          padding: 10px 24px;
+          gap: 8px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .bottom {
+          min-height: 30px;
+        }
+        button {
+          min-height: 30px;
+          padding: 5px 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hint,
+        .note-composer,
+        .pane-status {
+          transition: none;
+        }
+      }
+
+      #snow-front {
+        pointer-events: none;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(12px, 3vw, 32px);
+        padding: 0 2px;
+      }
+      .control {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .control label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px;
+        font-size: 11px;
+        color: #d5cddc;
+      }
+      .control output {
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
+        color: #aaa3b6;
+        white-space: nowrap;
+      }
+      .control input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        min-width: 0;
+        height: 24px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+        touch-action: pan-y;
+      }
+      .control input::-webkit-slider-runnable-track {
+        height: 3px;
+        border-radius: 3px;
+        background: #59515f;
+      }
+      .control input::-moz-range-track {
+        height: 3px;
+        border-radius: 3px;
+        background: #59515f;
+      }
+      .control input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 13px;
+        height: 13px;
+        margin-top: -5px;
+        border: 1px solid #f1c8b3;
+        border-radius: 50%;
+        background: #dbad99;
+        box-shadow: 0 0 7px #e4ab8d35;
+      }
+      .control input::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border: 1px solid #f1c8b3;
+        border-radius: 50%;
+        background: #dbad99;
+        box-shadow: 0 0 7px #e4ab8d35;
+      }
+      .control input:focus-visible {
+        outline: 2px solid #e4ab8d;
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      @media (max-width: 480px) {
+        .controls {
+          gap: 12px;
+        }
+        .control label {
+          font-size: 10px;
+        }
+        .control output {
+          font-size: 9px;
+        }
+      }
+      @media (max-height: 400px) and (orientation: landscape) {
+        .winter {
+          min-height: 300px;
+        }
+        .controls {
+          gap: 20px;
+        }
+        .control {
+          gap: 0;
+        }
+      }
+
+      /* =====================================================================
+         STARTING / LOGIN SCREEN OVERLAY (Frosted Dusk Sanctuary)
+         ===================================================================== */
+      .auth-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: radial-gradient(
+          ellipse at 50% 35%,
+          rgba(41, 35, 49, 0.88) 0%,
+          rgba(23, 23, 33, 0.94) 58%,
+          rgba(17, 18, 27, 0.98) 100%
+        );
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        transition:
+          opacity 0.55s ease,
+          visibility 0.55s ease;
+      }
+      .auth-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #auth-snow {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .auth-card {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 410px);
+        padding: clamp(26px, 4vw, 36px);
+        border-radius: 16px;
+        background: linear-gradient(
+          165deg,
+          rgba(38, 34, 49, 0.82) 0%,
+          rgba(23, 22, 33, 0.9) 100%
+        );
+        border: 1px solid rgba(147, 130, 148, 0.42);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+          0 24px 80px rgba(6, 6, 14, 0.85),
+          0 0 60px rgba(228, 171, 141, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .auth-brand {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .auth-brand h2 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(36px, 5vw, 48px);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        color: #f4eff3;
+      }
+      .auth-brand h2 span {
+        color: #e4ab8d;
+      }
+      .auth-tagline {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: #cfc6d8;
+        letter-spacing: 0.01em;
+      }
+      .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .auth-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .auth-field label {
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        color: #d5cddc;
+      }
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .auth-input {
+        width: 100%;
+        height: 42px;
+        padding: 0 13px;
+        border-radius: 9px;
+        border: 1px solid #4e475a;
+        background: rgba(17, 17, 26, 0.72);
+        color: #f6edf0;
+        font: inherit;
+        font-size: 13px;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .auth-input.with-toggle {
+        padding-right: 42px;
+      }
+      .auth-input::placeholder {
+        color: #7c7489;
+      }
+      .auth-input:focus {
+        outline: none;
+        border-color: #e4ab8d;
+        box-shadow: 0 0 0 3px rgba(228, 171, 141, 0.16);
+      }
+      .pw-toggle {
+        position: absolute;
+        right: 6px;
+        min-height: 30px;
+        height: 30px;
+        width: 30px;
+        padding: 0;
+        justify-content: center;
+        border: none;
+        background: transparent;
+        color: #aaa3b6;
+        border-radius: 6px;
+      }
+      .pw-toggle:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #f6edf0;
+      }
+      .auth-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 2px;
+      }
+      .remember-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        color: #cfc6d8;
+        cursor: pointer;
+        user-select: none;
+      }
+      .remember-label input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        border-radius: 4px;
+        border: 1px solid #6b6178;
+        background: rgba(17, 17, 26, 0.8);
+        display: grid;
+        place-content: center;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+      .remember-label input[type="checkbox"]::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        transform: scale(0);
+        transition: transform 0.15s ease-in-out;
+        box-shadow: inset 1em 1em #1b1824;
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      }
+      .remember-label input[type="checkbox"]:checked {
+        background: #e4ab8d;
+        border-color: #f1c8b3;
+      }
+      .remember-label input[type="checkbox"]:checked::before {
+        transform: scale(1);
+      }
+      .auth-hint-badge {
+        font-size: 10px;
+        color: #9e96aa;
+      }
+      .auth-error {
+        margin: 0;
+        padding: 8px 11px;
+        border-radius: 8px;
+        background: rgba(190, 82, 82, 0.16);
+        border: 1px solid rgba(228, 120, 120, 0.35);
+        color: #f4b8b8;
+        font-size: 11px;
+        display: none;
+      }
+      .auth-error.visible {
+        display: block;
+      }
+      .btn-enter {
+        width: 100%;
+        min-height: 43px;
+        justify-content: center;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border-radius: 9px;
+        background: linear-gradient(180deg, #433749 0%, #312938 100%);
+        border: 1px solid #9e879a;
+        color: #fff6f2;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        transition:
+          transform 0.15s,
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .btn-enter:hover {
+        background: linear-gradient(180deg, #4e4055 0%, #3a3042 100%);
+        border-color: #e4ab8d;
+      }
+      .btn-enter:active {
+        transform: translateY(1px);
+      }
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #7c7489;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .auth-divider::before,
+      .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(130, 122, 139, 0.25);
+      }
+      .btn-guest {
+        width: 100%;
+        min-height: 36px;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(130, 122, 139, 0.3);
+        color: #c5bdd0;
+        font-size: 11px;
+      }
+      .btn-guest:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: #827a8b;
+        color: #f6edf0;
+      }
+
+      /* =====================================================================
+         HEADER USER BADGE & JOURNAL ARCHIVE BUTTONS
+         ===================================================================== */
+      .entry-count-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(228, 171, 141, 0.2);
+        border: 1px solid rgba(228, 171, 141, 0.45);
+        color: #f1c8b3;
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+      .user-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 10px;
+        min-height: 34px;
+        border-radius: 999px;
+        background: rgba(28, 26, 37, 0.78);
+        border: 1px solid #3c3646;
+        color: #d5cddc;
+        font-size: 11px;
+      }
+      .user-avatar {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e4ab8d, #9b6c7a);
+        color: #191722;
+        font-weight: 700;
+        font-size: 10px;
+        display: grid;
+        place-items: center;
+        text-transform: uppercase;
+      }
+      .signout-link {
+        min-height: 24px;
+        padding: 2px 6px;
+        border: none;
+        background: transparent;
+        color: #9f96ad;
+        font-size: 10.5px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .signout-link:hover {
+        background: transparent;
+        color: #e4ab8d;
+      }
+
+      /* Enhanced Note Composer fields (Title + Mood) */
+      .note-title-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #4c4557;
+        background: rgba(19, 19, 29, 0.75);
+        color: #f6edf0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 14px;
+      }
+      .note-title-input::placeholder {
+        color: #7d758b;
+        font-style: italic;
+      }
+      .note-title-input:focus {
+        outline: 1px solid #e4ab8d;
+        border-color: #e4ab8d;
+      }
+      .mood-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mood-pill {
+        min-height: 26px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        border: 1px solid #453f50;
+        background: rgba(20, 20, 30, 0.65);
+        color: #bdb6c7;
+      }
+      .mood-pill:hover {
+        border-color: #827a8b;
+        color: #f6edf0;
+      }
+      .mood-pill.active {
+        background: rgba(228, 171, 141, 0.18);
+        border-color: #e4ab8d;
+        color: #f7dfd2;
+      }
+
+      /* =====================================================================
+         PERSONAL WINTER JOURNAL ARCHIVE MODAL
+         ===================================================================== */
+      .journal-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        padding: clamp(12px, 3vw, 28px);
+        background: rgba(12, 13, 20, 0.76);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s ease;
+      }
+      .journal-modal.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .journal-sheet {
+        width: min(100%, 840px);
+        height: min(86svh, 680px);
+        border-radius: 16px;
+        background: linear-gradient(170deg, #221f2d 0%, #161621 100%);
+        border: 1px solid #585064;
+        box-shadow: 0 28px 90px rgba(4, 4, 10, 0.88);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .journal-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid rgba(130, 122, 139, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .journal-title-group h3 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 22px;
+        font-weight: 400;
+        color: #f4eff3;
+      }
+      .journal-title-group h3 span {
+        color: #e4ab8d;
+      }
+      .journal-subtitle {
+        margin: 3px 0 0;
+        font-size: 11px;
+        color: #aaa3b6;
+      }
+      .journal-toolbar {
+        padding: 12px 22px;
+        border-bottom: 1px solid rgba(130, 122, 139, 0.16);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: rgba(17, 17, 25, 0.45);
+      }
+      .journal-search {
+        flex: 1;
+        min-width: 180px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #463f52;
+        background: rgba(18, 18, 27, 0.8);
+        color: #f6edf0;
+        font: inherit;
+        font-size: 12px;
+      }
+      .journal-search:focus {
+        outline: none;
+        border-color: #e4ab8d;
+      }
+      .journal-filter {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #463f52;
+        background: rgba(18, 18, 27, 0.8);
+        color: #d5cddc;
+        font: inherit;
+        font-size: 11.5px;
+      }
+      .journal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .journal-empty {
+        margin: auto;
+        text-align: center;
+        max-width: 320px;
+        color: #9e96aa;
+        font-size: 12.5px;
+        line-height: 1.6;
+      }
+      .journal-empty strong {
+        display: block;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 400;
+        font-size: 16px;
+        color: #e4ab8d;
+        margin-bottom: 6px;
+      }
+      .entry-card {
+        padding: 15px 17px;
+        border-radius: 12px;
+        background: rgba(31, 28, 41, 0.72);
+        border: 1px solid rgba(130, 122, 139, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .entry-card:hover {
+        border-color: rgba(228, 171, 141, 0.5);
+        background: rgba(38, 34, 49, 0.86);
+      }
+      .entry-card.projected {
+        border-color: #e4ab8d;
+        box-shadow: 0 0 0 1px rgba(228, 171, 141, 0.25);
+      }
+      .entry-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .entry-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .entry-title {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 15.5px;
+        font-weight: 400;
+        color: #f6edf0;
+      }
+      .entry-mood-tag {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        background: rgba(228, 171, 141, 0.14);
+        border: 1px solid rgba(228, 171, 141, 0.35);
+        color: #e4ab8d;
+      }
+      .entry-date {
+        font-size: 10.5px;
+        color: #9c94a8;
+        font-variant-numeric: tabular-nums;
+      }
+      .entry-text {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #dfd8e6;
+        white-space: pre-wrap;
+      }
+      .entry-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .entry-btn {
+        min-height: 28px;
+        padding: 4px 10px;
+        font-size: 10.5px;
+        border-radius: 6px;
+        background: rgba(22, 21, 31, 0.7);
+        border-color: #494254;
+      }
+      .entry-btn.project-btn:hover {
+        border-color: #e4ab8d;
+        color: #f7dfd2;
+      }
+      .entry-btn.delete-btn:hover {
+        border-color: #d97777;
+        color: #f4b8b8;
+      }
+      .journal-footer {
+        padding: 12px 22px;
+        border-top: 1px solid rgba(130, 122, 139, 0.25);
+        background: rgba(17, 17, 25, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .export-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .user-pill .username-text {
+          max-width: 74px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Starting / Login Sanctuary Screen -->
+    <section
+      class="auth-screen"
+      id="auth-screen"
+      aria-label="Welcome to Beyond. Winter Sanctuary"
+    >
+      <canvas id="auth-snow" aria-hidden="true"></canvas>
+      <div class="auth-card">
+        <div class="auth-brand">
+          <h2>Beyond<span>.</span></h2>
+          <p class="auth-tagline">A quiet winter sanctuary for your thoughts</p>
+        </div>
+
+        <form class="auth-form" id="auth-form" novalidate>
+          <div class="auth-field">
+            <label for="auth-username">Username</label>
+            <div class="input-wrap">
+              <input
+                id="auth-username"
+                class="auth-input"
+                type="text"
+                autocomplete="username"
+                placeholder="Enter your name or handle"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <div class="input-wrap">
+              <input
+                id="auth-password"
+                class="auth-input with-toggle"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your sanctuary key"
+                required
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                id="pw-toggle"
+                aria-label="Show password"
+                title="Show or hide password"
+              >
+                <svg
+                  id="eye-show"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg
+                  id="eye-hide"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  style="display: none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-row">
+            <label class="remember-label" for="auth-remember">
+              <input id="auth-remember" type="checkbox" checked />
+              <span>Remember me</span>
+            </label>
+            <span class="auth-hint-badge">New names auto-create a journal</span>
+          </div>
+
+          <p class="auth-error" id="auth-error" role="alert"></p>
+
+          <button type="submit" class="btn-enter">Enter the Sanctuary</button>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <button type="button" class="btn-guest" id="guest-enter">
+          Continue as Guest
+        </button>
+      </div>
+    </section>
+
+    <main class="winter">
+      <header class="top">
+        <h1>Beyond<span>.</span></h1>
+        <div class="header-actions">
+          <button
+            id="open-note"
+            class="whisper-trigger"
+            type="button"
+            title="Write a reflection and breathe it onto the frosted glass"
+          >
+            <span class="quill-dot" aria-hidden="true"></span>
+            <span class="label-text" id="note-btn-label"
+              >Write a winter thought</span
+            >
+          </button>
+          <button
+            id="open-journal"
+            class="whisper-trigger"
+            type="button"
+            title="Open your saved Winter Journal archive"
+          >
+            <span class="label-text">Journal</span>
+            <span class="entry-count-badge" id="journal-count-badge">0</span>
+          </button>
+          <button
+            id="ambient-toggle"
+            class="sound-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Toggle gentle winter evening wind & chime"
+          >
+            <svg
+              id="sound-icon-off"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg
+              id="sound-icon-on"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              style="display: none"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span id="sound-label">Stillness</span>
+          </button>
+          <div class="user-pill" id="user-pill" title="Signed-in journal keeper">
+            <span class="user-avatar" id="user-avatar">G</span>
+            <span class="username-text" id="display-username">Guest</span>
+            <button
+              type="button"
+              class="signout-link"
+              id="sign-out-btn"
+              title="Lock journal and return to starting screen"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+      <section
+        class="window"
+        aria-label="Interactive frosted window. Drag to draw through the frost."
+      >
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <canvas
+          id="glass"
+          aria-label="Draw with your finger or hold the mouse button and drag."
+        ></canvas>
+        <canvas id="snow-front" aria-hidden="true"></canvas>
+        <div class="edge" aria-hidden="true"></div>
+        <div class="pane-status" id="pane-status" aria-live="polite"></div>
+        <div class="hint" id="hint" aria-hidden="true">
+          <span class="hint-ring"></span><span>Leave a little trace.</span>
+        </div>
+
+        <!-- Winter Reflection Composer Overlay (Saves to Journal + Breathes onto Glass) -->
+        <div
+          class="note-composer"
+          id="note-composer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="note-prompt-text"
+        >
+          <div class="note-card">
+            <p class="note-prompt" id="note-prompt-text">
+              What are you quietly letting go of before the year turns?
+            </p>
+            <input
+              type="text"
+              id="note-title-input"
+              class="note-title-input"
+              maxlength="60"
+              placeholder="Optional entry title (e.g., Midnight Snowfall)..."
+            />
+            <div class="mood-pills" id="mood-pills" aria-label="Atmosphere tag">
+              <button
+                type="button"
+                class="mood-pill active"
+                data-mood="Quiet Dusk"
+              >
+                Quiet Dusk
+              </button>
+              <button type="button" class="mood-pill" data-mood="First Snow">
+                First Snow
+              </button>
+              <button type="button" class="mood-pill" data-mood="Starlight">
+                Starlight
+              </button>
+              <button type="button" class="mood-pill" data-mood="Warm Hearth">
+                Warm Hearth
+              </button>
+            </div>
+            <textarea
+              id="note-input"
+              class="note-input"
+              maxlength="400"
+              placeholder="Write a quiet wish, reflection, or memory to save & hide beneath the frost..."
+            ></textarea>
+            <div class="note-footer">
+              <span class="note-meta" id="note-char-count">0 / 400</span>
+              <div class="note-actions">
+                <button type="button" class="btn-ghost" id="note-new-prompt">
+                  Prompt
+                </button>
+                <button type="button" class="btn-ghost" id="note-cancel">
+                  Close
+                </button>
+                <button type="button" class="btn-seal" id="note-seal">
+                  Save &amp; breathe onto glass
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="controls" aria-label="Window settings">
+        <div class="control">
+          <label for="snowfall"
+            >Snowfall
+            <output id="snowfall-value" for="snowfall">40%</output></label
+          >
+          <input id="snowfall" type="range" min="0" max="100" value="40" />
+        </div>
+        <div class="control">
+          <label for="refreeze"
+            >Refreeze
+            <output id="refreeze-value" for="refreeze">35%</output></label
+          >
+          <input id="refreeze" type="range" min="0" max="100" value="35" />
+        </div>
+        <div class="control">
+          <label for="brush-size"
+            >Brush size
+            <output id="brush-size-value" for="brush-size">48 px</output></label
+          >
+          <input
+            id="brush-size"
+            type="range"
+            min="12"
+            max="100"
+            value="48"
+            step="2"
+          />
+        </div>
+      </section>
+      <footer class="bottom">
+        <p>
+          <span class="dot"></span
+          ><span id="instruction"
+            >Draw on the glass with your finger or mouse.</span
+          >
+        </p>
+        <button id="reset" type="button">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M4 10.5l4.1-1.1L7 5.3M20 13.5l-4.1 1.1 1.1 4.1M4 13.5l4.1 1.1L7 18.7M20 10.5l-4.1-1.1 1.1-4.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Refreeze
+        </button>
+      </footer>
+    </main>
+
+    <!-- Stored Winter Journal Archive Modal -->
+    <div
+      class="journal-modal"
+      id="journal-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="journal-modal-heading"
+    >
+      <div class="journal-sheet">
+        <div class="journal-header">
+          <div class="journal-title-group">
+            <h3 id="journal-modal-heading">
+              Winter Journal<span>.</span>
+            </h3>
+            <p class="journal-subtitle" id="journal-owner-subtitle">
+              Every reflection stored quietly in your personal sanctuary
+            </p>
+          </div>
+          <div class="note-actions">
+            <button type="button" class="btn-seal" id="journal-new-entry-btn">
+              + New Entry
+            </button>
+            <button type="button" class="btn-ghost" id="journal-close-btn">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div class="journal-toolbar">
+          <input
+            type="search"
+            id="journal-search"
+            class="journal-search"
+            placeholder="Search saved titles or reflections..."
+            aria-label="Search journal entries"
+          />
+          <select
+            id="journal-mood-filter"
+            class="journal-filter"
+            aria-label="Filter by atmosphere"
+          >
+            <option value="ALL">All atmospheres</option>
+            <option value="Quiet Dusk">Quiet Dusk</option>
+            <option value="First Snow">First Snow</option>
+            <option value="Starlight">Starlight</option>
+            <option value="Warm Hearth">Warm Hearth</option>
+          </select>
+        </div>
+
+        <div class="journal-body" id="journal-list"></div>
+
+        <div class="journal-footer">
+          <span class="note-meta" id="journal-stats-text">0 entries stored</span>
+          <div class="export-group">
+            <button
+              type="button"
+              class="entry-btn"
+              id="export-txt-btn"
+              title="Download all entries as a plain text file"
+            >
+              Export .txt
+            </button>
+            <button
+              type="button"
+              class="entry-btn"
+              id="export-json-btn"
+              title="Download all entries as a JSON backup"
+            >
+              Export .json
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+        // =====================================================================
+        // AUTHENTICATION, REMEMBER ME & PERSISTENT JOURNAL STORAGE ENGINE
+        // =====================================================================
+        const USERS_KEY = "beyond_sanctuary_users_v1";
+        const REMEMBER_KEY = "beyond_sanctuary_remembered_v1";
+        const SESSION_KEY = "beyond_sanctuary_session_v1";
+
+        let currentUser = null;
+        let journalEntries = [];
+        let activeProjectedId = null;
+        let editingEntryId = null;
+        let selectedMood = "Quiet Dusk";
+
+        function getUsersMap() {
+          try {
+            return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+          } catch {
+            return {};
+          }
+        }
+
+        function saveUsersMap(map) {
+          localStorage.setItem(USERS_KEY, JSON.stringify(map));
+        }
+
+        function journalStorageKey(username) {
+          return `beyond_journal_entries_${username.toLowerCase()}`;
+        }
+
+        function loadEntriesForUser(username) {
+          try {
+            const raw = localStorage.getItem(journalStorageKey(username));
+            journalEntries = raw ? JSON.parse(raw) : [];
+          } catch {
+            journalEntries = [];
+          }
+          updateJournalBadge();
+        }
+
+        function persistEntries() {
+          if (!currentUser) return;
+          localStorage.setItem(
+            journalStorageKey(currentUser),
+            JSON.stringify(journalEntries),
+          );
+          updateJournalBadge();
+        }
+
+        function updateJournalBadge() {
+          const badge = document.querySelector("#journal-count-badge");
+          if (badge) badge.textContent = String(journalEntries.length);
+        }
+
+        // Auth UI References
+        const authScreen = document.querySelector("#auth-screen");
+        const authForm = document.querySelector("#auth-form");
+        const authUsernameInput = document.querySelector("#auth-username");
+        const authPasswordInput = document.querySelector("#auth-password");
+        const authRememberCheckbox = document.querySelector("#auth-remember");
+        const authError = document.querySelector("#auth-error");
+        const pwToggleBtn = document.querySelector("#pw-toggle");
+        const eyeShow = document.querySelector("#eye-show");
+        const eyeHide = document.querySelector("#eye-hide");
+        const guestEnterBtn = document.querySelector("#guest-enter");
+        const signOutBtn = document.querySelector("#sign-out-btn");
+        const displayUsername = document.querySelector("#display-username");
+        const userAvatar = document.querySelector("#user-avatar");
+
+        // Gentle drifting snow on the starting screen
+        (() => {
+          const authCanvas = document.querySelector("#auth-snow");
+          const actx = authCanvas.getContext("2d");
+          let flakes = [];
+          function resizeAuthSnow() {
+            authCanvas.width = window.innerWidth;
+            authCanvas.height = window.innerHeight;
+            const count = Math.min(
+              95,
+              Math.round((authCanvas.width * authCanvas.height) / 14000),
+            );
+            flakes = Array.from({ length: count }, () => ({
+              x: Math.random() * authCanvas.width,
+              y: Math.random() * authCanvas.height,
+              r: 0.8 + Math.random() * 2.1,
+              vy: 14 + Math.random() * 26,
+              phase: Math.random() * Math.PI * 2,
+              a: 0.16 + Math.random() * 0.42,
+            }));
+          }
+          let prev = performance.now();
+          function loopAuthSnow(now) {
+            if (!authScreen.classList.contains("hidden")) {
+              const dt = Math.min(0.05, (now - prev) / 1000);
+              actx.clearRect(0, 0, authCanvas.width, authCanvas.height);
+              for (const f of flakes) {
+                f.y += f.vy * dt;
+                f.x += Math.sin(now * 0.0007 + f.phase) * 12 * dt;
+                if (f.y > authCanvas.height + 6) {
+                  f.y = -6;
+                  f.x = Math.random() * authCanvas.width;
+                }
+                actx.fillStyle = `rgba(246, 238, 250, ${f.a})`;
+                actx.beginPath();
+                actx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                actx.fill();
+              }
+            }
+            prev = now;
+            requestAnimationFrame(loopAuthSnow);
+          }
+          window.addEventListener("resize", resizeAuthSnow);
+          resizeAuthSnow();
+          requestAnimationFrame(loopAuthSnow);
+        })();
+
+        pwToggleBtn.addEventListener("click", () => {
+          const isHidden = authPasswordInput.type === "password";
+          authPasswordInput.type = isHidden ? "text" : "password";
+          eyeShow.style.display = isHidden ? "none" : "block";
+          eyeHide.style.display = isHidden ? "block" : "none";
+          pwToggleBtn.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password",
+          );
+        });
+
+        function showAuthError(msg) {
+          authError.textContent = msg;
+          authError.classList.add("visible");
+        }
+
+        function clearAuthError() {
+          authError.textContent = "";
+          authError.classList.remove("visible");
+        }
+
+        // Core Frosted Window Variables
+        const scene = document.querySelector("#scene");
+        const glass = document.querySelector("#glass");
+        const foreground = document.querySelector("#snow-front");
+        const frontCtx = foreground.getContext("2d");
+        const snowfall = document.querySelector("#snowfall");
+        const refreeze = document.querySelector("#refreeze");
+        const brushSize = document.querySelector("#brush-size");
+        const deposit = document.createElement("canvas");
+        const dc = deposit.getContext("2d");
+        const hint = document.querySelector("#hint");
+        const reset = document.querySelector("#reset");
+        const ctx = scene.getContext("2d");
+        const gc = glass.getContext("2d");
+        const backdrop = document.createElement("canvas");
+        const frost = document.createElement("canvas");
+        const mask = document.createElement("canvas");
+        const rim = document.createElement("canvas");
+        const rc = rim.getContext("2d");
+        const bc = backdrop.getContext("2d");
+        const fc = frost.getContext("2d");
+        const mc = mask.getContext("2d");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+        // Micro-journal state woven beneath the frost layer
+        let hiddenThought = "";
+        let statusTimer = null;
+        const paneStatus = document.querySelector("#pane-status");
+        const noteBtnLabel = document.querySelector("#note-btn-label");
+
+        function showStatus(msg) {
+          paneStatus.textContent = msg;
+          paneStatus.classList.add("visible");
+          clearTimeout(statusTimer);
+          statusTimer = setTimeout(() => {
+            paneStatus.classList.remove("visible");
+          }, 3400);
+        }
+
+        let W = 0,
+          H = 0,
+          D = 1,
+          R = 24,
+          flakes = [],
+          brush,
+          drawing = null;
+        let dirty = true,
+          refreezeStart = null,
+          last = 0;
+        let frontFlakes = [],
+          frostClock = 0,
+          frostBudget = 0,
+          lastGlass = 0,
+          hasTraces = false,
+          hasDeposits = false;
+        let snowLevel = Number(snowfall.value) / 100,
+          freezeLevel = Number(refreeze.value) / 100;
+
+        const controls = [
+          [snowfall, "snowfall-value", "%"],
+          [refreeze, "refreeze-value", "%"],
+          [brushSize, "brush-size-value", " px"],
+        ];
+        for (const [input, id, unit] of controls) {
+          const output = document.getElementById(id);
+          input.addEventListener("input", () => {
+            output.value = input.value + unit;
+            snowLevel = Number(snowfall.value) / 100;
+            freezeLevel = Number(refreeze.value) / 100;
+            if (input === refreeze) frostBudget = 0;
+            if (input === brushSize) {
+              R = Number(brushSize.value) / 2;
+              if (W && H) buildBrush();
+            }
+            if (input === snowfall && W && H) syncSnow();
+          });
+        }
+
+        const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+        const mix = (a, b, t) => a + (b - a) * t;
+        const smooth = (t) => t * t * (3 - 2 * t);
+
+        function rng(seed) {
+          return () => {
+            seed |= 0;
+            seed = (seed + 0x6d2b79f5) | 0;
+            let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function gridNoise(x, y, step, seed) {
+          const ix = Math.floor(x / step),
+            iy = Math.floor(y / step),
+            u = smooth(x / step - ix),
+            v = smooth(y / step - iy);
+          function hash(a, b) {
+            let t =
+              (Math.imul(a + seed, 374761393) + Math.imul(b, 668265263)) | 0;
+            t = Math.imul(t ^ (t >>> 13), 1274126177);
+            return ((t ^ (t >>> 16)) >>> 0) / 4294967295;
+          }
+          return mix(
+            mix(hash(ix, iy), hash(ix + 1, iy), u),
+            mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), u),
+            v,
+          );
+        }
+
+        function radial(c, x, y, r, stops) {
+          const g = c.createRadialGradient(x, y, 0, x, y, r);
+          stops.forEach(([p, color]) => g.addColorStop(p, color));
+          c.fillStyle = g;
+          c.fillRect(x - r, y - r, 2 * r, 2 * r);
+        }
+
+        function renderHiddenNoteOnBackdrop() {
+          if (!hiddenThought || !W || !H) return;
+          bc.save();
+          const fontSize = clamp(Math.round(Math.min(W, H) * 0.044), 16, 28);
+          bc.font = `italic 400 ${fontSize}px Georgia, "Times New Roman", serif`;
+          bc.textAlign = "center";
+          bc.textBaseline = "middle";
+
+          const maxWidth = Math.min(W * 0.72, 540);
+          const words = hiddenThought.split(/\s+/);
+          const lines = [];
+          let line = "";
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (bc.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+
+          const lineHeight = fontSize * 1.42;
+          const totalH = lines.length * lineHeight;
+          const startY = H * 0.45 - totalH / 2 + lineHeight / 2;
+
+          bc.shadowColor = "rgba(255, 224, 184, 0.35)";
+          bc.shadowBlur = 16;
+          bc.fillStyle = "rgba(255, 244, 232, 0.72)";
+          lines.forEach((l, idx) => {
+            bc.fillText(l, W * 0.5, startY + idx * lineHeight);
+          });
+          bc.restore();
+        }
+
+        function buildBackdrop() {
+          bc.setTransform(D, 0, 0, D, 0, 0);
+          const rand = rng(26),
+            scale = Math.min(W, H),
+            x = W * 0.51,
+            y = H * 0.44;
+          const sky = bc.createLinearGradient(0, 0, W * 0.35, H);
+          sky.addColorStop(0, "#262b4b");
+          sky.addColorStop(0.52, "#534052");
+          sky.addColorStop(1, "#222c49");
+          bc.fillStyle = sky;
+          bc.fillRect(0, 0, W, H);
+          radial(bc, x, y, scale * 0.77, [
+            [0, "#f2a477"],
+            [0.27, "#ca7160c9"],
+            [0.62, "#76506980"],
+            [1, "#76506900"],
+          ]);
+          bc.save();
+          bc.filter = `blur(${Math.max(4, scale * 0.017)}px)`;
+          bc.fillStyle = "#25283c9e";
+          bc.beginPath();
+          bc.moveTo(0, H * 0.74);
+          for (let i = 0; i <= 12; i++)
+            bc.lineTo((W * i) / 12, H * (0.73 + rand() * 0.1));
+          bc.lineTo(W, H);
+          bc.lineTo(0, H);
+          bc.fill();
+          for (let i = 0; i < 8; i++) {
+            const tx = (i / 7) * W,
+              ht = H * (0.16 + rand() * 0.29),
+              tw = ht * 0.43;
+            if (Math.abs(tx - x) < W * 0.17) continue;
+            bc.fillStyle = i % 2 ? "#242a3f77" : "#30304888";
+            bc.beginPath();
+            bc.moveTo(tx, H * 0.79 - ht);
+            bc.lineTo(tx - tw, H * 0.82);
+            bc.lineTo(tx + tw, H * 0.82);
+            bc.fill();
+          }
+          bc.restore();
+          radial(bc, x, y, scale * 0.25, [
+            [0, "#fff5cd"],
+            [0.09, "#fff0bf"],
+            [0.22, "#ffb868d9"],
+            [0.5, "#f18b4d88"],
+            [1, "#e27b4d00"],
+          ]);
+          radial(bc, x, y, scale * 0.057, [
+            [0, "#fffdeb"],
+            [0.6, "#ffefd2"],
+            [1, "#ffb36b00"],
+          ]);
+          radial(bc, W * 0.23, H * 0.6, scale * 0.075, [
+            [0, "#dca47b62"],
+            [0.3, "#c38b6550"],
+            [1, "#c38b6500"],
+          ]);
+          radial(bc, W * 0.79, H * 0.54, scale * 0.048, [
+            [0, "#eeb08b55"],
+            [1, "#eeb08b00"],
+          ]);
+          renderHiddenNoteOnBackdrop();
+          const reflection = bc.createLinearGradient(0, 0, W, H);
+          reflection.addColorStop(0, "#f0e2fa12");
+          reflection.addColorStop(0.3, "#f0e2fa00");
+          reflection.addColorStop(0.75, "#e4d7f300");
+          reflection.addColorStop(1, "#e4d7f316");
+          bc.fillStyle = reflection;
+          bc.fillRect(0, 0, W, H);
+        }
+
+        function buildFrost() {
+          fc.setTransform(1, 0, 0, 1, 0, 0);
+          const pw = frost.width,
+            ph = frost.height,
+            img = fc.createImageData(pw, ph),
+            data = img.data,
+            rand = rng(8246),
+            s = Math.min(pw, ph);
+          const cx = pw * 0.51,
+            cy = ph * 0.44;
+          for (let y = 0; y < ph; y++)
+            for (let x = 0; x < pw; x++) {
+              const i = (y * pw + x) * 4;
+              const warmth = Math.exp(
+                -((x - cx) ** 2 + (y - cy) ** 2) / (s * s * 0.155),
+              );
+              const light = Math.exp(
+                -((x - cx) ** 2 + (y - cy) ** 2) / (s * s * 0.014),
+              );
+              const ed = Math.min(x / pw, 1 - x / pw, y / ph, 1 - y / ph);
+              const edge = 1 - smooth(clamp(ed / 0.22, 0, 1));
+              const coarse = gridNoise(x, y, 38 * D, 31),
+                middle = gridNoise(x, y, 8 * D, 71),
+                fine = gridNoise(x, y, 2.4 * D, 52);
+              const r = rand(),
+                speck =
+                  (r - 0.5) * 35 +
+                  (fine - 0.5) * 37 +
+                  (middle - 0.5) * 25 +
+                  (coarse - 0.5) * 23;
+              const crystal = r > 0.977 ? 27 : 0;
+              const cold = 11 * edge + 9 * (y / ph);
+              data[i] = clamp(
+                113 + warmth * 89 + light * 31 + cold + speck + crystal,
+                0,
+                255,
+              );
+              data[i + 1] = clamp(
+                119 + warmth * 18 + light * 46 + cold + speck + crystal,
+                0,
+                255,
+              );
+              data[i + 2] = clamp(
+                146 - warmth * 26 + light * 20 + cold + speck + crystal,
+                0,
+                255,
+              );
+              data[i + 3] = clamp(
+                213 +
+                  edge * 25 +
+                  (middle - 0.5) * 14 +
+                  (fine - 0.5) * 10 -
+                  light * 21,
+                0,
+                255,
+              );
+            }
+          fc.putImageData(img, 0, 0);
+          fc.setTransform(D, 0, 0, D, 0, 0);
+          const rnd = rng(1234);
+          fc.lineCap = "round";
+          function fern(x, y, angle, len, depth) {
+            const endX = x + Math.cos(angle) * len,
+              endY = y + Math.sin(angle) * len;
+            fc.strokeStyle = `rgba(235,240,255,${0.085 + depth * 0.024})`;
+            fc.lineWidth = depth === 2 ? 0.8 : 0.45;
+            fc.beginPath();
+            fc.moveTo(x, y);
+            fc.lineTo(endX, endY);
+            fc.stroke();
+            if (depth > 0)
+              for (let k = 1; k <= 4; k++) {
+                const t = k / 5,
+                  branch = len * (0.25 + 0.14 * rnd()) * (1 - t * 0.58);
+                for (const sign of [-1, 1])
+                  fern(
+                    mix(x, endX, t),
+                    mix(y, endY, t),
+                    angle + sign * (0.75 + rnd() * 0.32),
+                    branch,
+                    depth - 1,
+                  );
+              }
+          }
+          for (let i = 0; i < Math.min(62, Math.round((W + H) / 27)); i++) {
+            const side = i % 4,
+              t = rnd(),
+              inset = rnd() * Math.min(W, H) * 0.085;
+            const x = side === 0 ? inset : side === 1 ? W - inset : W * t;
+            const y = side === 2 ? inset : side === 3 ? H - inset : H * t;
+            const a =
+              [0, Math.PI, Math.PI / 2, -Math.PI / 2][side] +
+              (rnd() - 0.5) * 1.6;
+            fern(
+              x,
+              y,
+              a,
+              (12 + rnd() * 40) * Math.min(1.3, Math.max(0.7, H / 500)),
+              2,
+            );
+          }
+        }
+
+        function buildBrush() {
+          brush = document.createElement("canvas");
+          const size = 2 * Math.ceil(R * D);
+          brush.width = brush.height = size;
+          const c = brush.getContext("2d"),
+            im = c.createImageData(size, size),
+            a = im.data,
+            rand = rng(342);
+          for (let y = 0; y < size; y++)
+            for (let x = 0; x < size; x++) {
+              const d = Math.hypot(
+                (x + 0.5 - size / 2) / (size / 2),
+                (y + 0.5 - size / 2) / (size / 2),
+              );
+              const n =
+                (gridNoise(x, y, 4 * D, 92) - 0.5) * 0.24 +
+                (rand() - 0.5) * 0.08;
+              const v = 1 - smooth(clamp((d + n - 0.68) / 0.31, 0, 1));
+              a[(y * size + x) * 4 + 3] = Math.round(255 * v);
+            }
+          c.putImageData(im, 0, 0);
+        }
+
+        function renderGlass() {
+          gc.setTransform(1, 0, 0, 1, 0, 0);
+          gc.globalCompositeOperation = "source-over";
+          gc.clearRect(0, 0, glass.width, glass.height);
+          gc.drawImage(frost, 0, 0);
+          gc.globalCompositeOperation = "destination-in";
+          gc.drawImage(mask, 0, 0);
+          gc.globalCompositeOperation = "source-over";
+          rc.globalCompositeOperation = "source-over";
+          rc.clearRect(0, 0, rim.width, rim.height);
+          rc.drawImage(mask, 0, 0);
+          rc.globalCompositeOperation = "destination-out";
+          rc.drawImage(mask, 1.3 * D, 1.6 * D);
+          rc.globalCompositeOperation = "destination-in";
+          rc.drawImage(mask, 0, 0);
+          rc.globalCompositeOperation = "source-in";
+          rc.fillStyle = "rgba(243,236,255,.52)";
+          rc.fillRect(0, 0, rim.width, rim.height);
+          rc.globalCompositeOperation = "source-over";
+          gc.drawImage(rim, 0, 0);
+          gc.drawImage(deposit, 0, 0);
+          dirty = false;
+        }
+
+        function newFlake(front, randomY = true) {
+          return {
+            x: Math.random() * W,
+            y: randomY ? Math.random() * H : -6,
+            r: front
+              ? 0.65 + Math.random() * 1.7
+              : 0.65 + Math.random() * 2.2,
+            speed: front ? 22 + Math.random() * 40 : 13 + Math.random() * 30,
+            phase: Math.random() * Math.PI * 2,
+            a: front ? 0.24 + Math.random() * 0.52 : 0.2 + Math.random() * 0.49,
+          };
+        }
+
+        function syncSnow() {
+          const base = clamp(Math.round((W * H) / 4200), 36, 160);
+          const backCount = Math.round(base * 0.85 * snowLevel),
+            frontCount = Math.round(base * 1.65 * snowLevel);
+          while (flakes.length < backCount) flakes.push(newFlake(false));
+          while (frontFlakes.length < frontCount) frontFlakes.push(newFlake(true));
+          flakes.length = backCount;
+          frontFlakes.length = frontCount;
+        }
+
+        function settle(p) {
+          const x = p.x,
+            y = p.y,
+            r = 2.2 + p.r * 2.7;
+          radial(mc, x, y, r, [
+            [0, "rgba(0,0,0,.78)"],
+            [0.38, "rgba(0,0,0,.50)"],
+            [1, "rgba(0,0,0,0)"],
+          ]);
+          radial(dc, x, y, r * 0.92, [
+            [0, "rgba(237,241,255,.30)"],
+            [0.32, "rgba(232,237,255,.16)"],
+            [1, "rgba(232,237,255,0)"],
+          ]);
+          dc.save();
+          dc.translate(x, y);
+          dc.rotate(p.phase);
+          dc.strokeStyle = "rgba(247,244,255,.42)";
+          dc.lineWidth = 0.55;
+          dc.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI) / 3;
+            dc.moveTo(-Math.cos(a) * p.r * 1.5, -Math.sin(a) * p.r * 1.5);
+            dc.lineTo(Math.cos(a) * p.r * 1.5, Math.sin(a) * p.r * 1.5);
+          }
+          dc.stroke();
+          dc.restore();
+          hasDeposits = true;
+          dirty = true;
+        }
+
+        function paintFront(dt, t) {
+          frontCtx.setTransform(D, 0, 0, D, 0, 0);
+          frontCtx.clearRect(0, 0, W, H);
+          for (let i = 0; i < frontFlakes.length; i++) {
+            let p = frontFlakes[i];
+            if (!reduced.matches) {
+              p.y += p.speed * dt;
+              p.x += (6 + Math.sin(t * 0.8 + p.phase) * 15) * dt;
+              if (p.y > H + 6) {
+                p = frontFlakes[i] = newFlake(true, false);
+              }
+              if (p.x > W + 6) p.x = -6;
+              if (p.x < -6) p.x = W + 6;
+              if (
+                refreezeStart === null &&
+                p.y > 4 &&
+                p.y < H - 4 &&
+                p.x > 4 &&
+                p.x < W - 4 &&
+                Math.random() < 1 - Math.exp(-dt * 0.16)
+              ) {
+                settle(p);
+                p = frontFlakes[i] = newFlake(true, false);
+              }
+            }
+            frontCtx.fillStyle = `rgba(244,242,255,${p.a})`;
+            frontCtx.beginPath();
+            frontCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            frontCtx.fill();
+          }
+        }
+
+        function paintScene(dt, t) {
+          ctx.setTransform(D, 0, 0, D, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.drawImage(backdrop, 0, 0, W, H);
+          for (const p of flakes) {
+            if (!reduced.matches) {
+              p.y += p.speed * dt;
+              p.x += Math.sin(t * 0.7 + p.phase) * dt * 11;
+              if (p.y > H + 5) p.y = -5;
+              if (p.x > W + 5) p.x = -5;
+              if (p.x < -5) p.x = W + 5;
+            }
+            ctx.fillStyle = `rgba(248,242,255,${p.a})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        function resize() {
+          const rect = glass.getBoundingClientRect();
+          const nw = rect.width,
+            nh = rect.height;
+          if (nw < 2 || nh < 2) return;
+          const nd = Math.min(
+            window.devicePixelRatio || 1,
+            1.65,
+            Math.sqrt(2000000 / (nw * nh)),
+          );
+          if (Math.abs(nw - W) < 0.5 && Math.abs(nh - H) < 0.5 && nd === D)
+            return;
+          let old = null,
+            oldDeposit = null;
+          function copyLayer(layer) {
+            const copy = document.createElement("canvas");
+            copy.width = layer.width;
+            copy.height = layer.height;
+            copy.getContext("2d").drawImage(layer, 0, 0);
+            return copy;
+          }
+          if (W && H) {
+            old = copyLayer(mask);
+            oldDeposit = copyLayer(deposit);
+          }
+          W = nw;
+          H = nh;
+          D = nd;
+          R = Number(brushSize.value) / 2;
+          drawing = null;
+          for (const canvas of [
+            scene,
+            glass,
+            backdrop,
+            frost,
+            mask,
+            rim,
+            foreground,
+            deposit,
+          ]) {
+            canvas.width = Math.max(1, Math.round(W * D));
+            canvas.height = Math.max(1, Math.round(H * D));
+          }
+          ctx.setTransform(D, 0, 0, D, 0, 0);
+          buildBackdrop();
+          buildFrost();
+          buildBrush();
+          mc.setTransform(1, 0, 0, 1, 0, 0);
+          mc.globalCompositeOperation = "source-over";
+          if (old) mc.drawImage(old, 0, 0, mask.width, mask.height);
+          else {
+            mc.fillStyle = "#000";
+            mc.fillRect(0, 0, mask.width, mask.height);
+          }
+          mc.setTransform(D, 0, 0, D, 0, 0);
+          dc.setTransform(1, 0, 0, 1, 0, 0);
+          if (oldDeposit)
+            dc.drawImage(oldDeposit, 0, 0, deposit.width, deposit.height);
+          dc.setTransform(D, 0, 0, D, 0, 0);
+          flakes = [];
+          frontFlakes = [];
+          syncSnow();
+          renderGlass();
+          paintScene(0, 0);
+          paintFront(0, 0);
+        }
+
+        function stamp(x, y) {
+          for (const c of [mc, dc]) {
+            c.globalCompositeOperation = "destination-out";
+            c.drawImage(brush, x - R, y - R, 2 * R, 2 * R);
+            c.globalCompositeOperation = "source-over";
+          }
+          hasTraces = true;
+          dirty = true;
+        }
+
+        function curve(a, b, c) {
+          const length =
+            Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(c.x - b.x, c.y - b.y);
+          const n = Math.max(1, Math.ceil(length / Math.max(1.2, R * 0.15)));
+          for (let i = 1; i <= n; i++) {
+            const t = i / n,
+              u = 1 - t;
+            stamp(
+              u * u * a.x + 2 * u * t * b.x + t * t * c.x,
+              u * u * a.y + 2 * u * t * b.y + t * t * c.y,
+            );
+          }
+        }
+
+        function point(e, rect) {
+          return {
+            x: ((e.clientX - rect.left) * W) / rect.width,
+            y: ((e.clientY - rect.top) * H) / rect.height,
+          };
+        }
+
+        function addPoint(p) {
+          const previous = drawing.raw;
+          if (Math.hypot(p.x - previous.x, p.y - previous.y) < 0.2) return;
+          const mid = { x: (p.x + previous.x) / 2, y: (p.y + previous.y) / 2 };
+          curve(drawing.mid, previous, mid);
+          drawing.raw = p;
+          drawing.mid = mid;
+        }
+
+        glass.addEventListener("pointerdown", (e) => {
+          if (drawing || e.button !== 0) return;
+          e.preventDefault();
+          refreezeStart = null;
+          const p = point(e, glass.getBoundingClientRect());
+          drawing = { id: e.pointerId, raw: p, mid: p };
+          glass.setPointerCapture(e.pointerId);
+          hint.classList.add("hidden");
+          stamp(p.x, p.y);
+        });
+
+        glass.addEventListener("pointermove", (e) => {
+          if (!drawing || drawing.id !== e.pointerId) return;
+          const rect = glass.getBoundingClientRect();
+          const events = e.getCoalescedEvents?.() || [];
+          for (const sample of events.length ? events : [e])
+            addPoint(point(sample, rect));
+        });
+
+        function finish(e) {
+          if (!drawing || drawing.id !== e.pointerId) return;
+          if (e.type === "pointerup")
+            addPoint(point(e, glass.getBoundingClientRect()));
+          curve(drawing.mid, drawing.raw, drawing.raw);
+          drawing = null;
+          if (glass.hasPointerCapture(e.pointerId))
+            glass.releasePointerCapture(e.pointerId);
+        }
+
+        glass.addEventListener("pointerup", finish);
+        glass.addEventListener("pointercancel", finish);
+        glass.addEventListener("lostpointercapture", finish);
+
+        reset.addEventListener("click", () => {
+          drawing = null;
+          refreezeStart = performance.now();
+          hint.classList.remove("hidden");
+        });
+
+        function frame(now) {
+          const dt = Math.min(0.05, (now - (last || now)) / 1000);
+          last = now;
+          if (W && H) {
+            paintScene(dt, now / 1000);
+            paintFront(dt, now / 1000);
+            frostClock += dt;
+            if (frostClock >= 0.12) {
+              const elapsed = frostClock;
+              frostClock = 0;
+              if (hasTraces && freezeLevel > 0 && refreezeStart === null) {
+                const rate =
+                  0.065 * freezeLevel + 0.11 * freezeLevel * freezeLevel;
+                frostBudget += elapsed * rate;
+                if (frostBudget >= 0.012) {
+                  mc.fillStyle = `rgba(0,0,0,${1 - Math.exp(-frostBudget)})`;
+                  mc.fillRect(0, 0, W, H);
+                  frostBudget = 0;
+                  dirty = true;
+                }
+              }
+              if (hasDeposits && refreezeStart === null) {
+                dc.globalCompositeOperation = "destination-out";
+                dc.fillStyle = `rgba(0,0,0,${1 - Math.exp(-elapsed * 0.045)})`;
+                dc.fillRect(0, 0, W, H);
+                dc.globalCompositeOperation = "source-over";
+                dirty = true;
+              }
+            }
+            if (refreezeStart !== null) {
+              const done = reduced.matches || now - refreezeStart > 650;
+              mc.globalCompositeOperation = "source-over";
+              mc.fillStyle = done
+                ? "#000"
+                : `rgba(0,0,0,${1 - Math.exp(-dt * 7)})`;
+              mc.fillRect(0, 0, W, H);
+              dc.globalCompositeOperation = "destination-out";
+              dc.fillStyle = done
+                ? "#000"
+                : `rgba(0,0,0,${1 - Math.exp(-dt * 7)})`;
+              dc.fillRect(0, 0, W, H);
+              dc.globalCompositeOperation = "source-over";
+              dirty = true;
+              if (done) {
+                refreezeStart = null;
+                hasTraces = false;
+                hasDeposits = false;
+                frostBudget = 0;
+              }
+            }
+            if (
+              dirty &&
+              (drawing || refreezeStart !== null || now - lastGlass >= 70)
+            ) {
+              renderGlass();
+              lastGlass = now;
+            }
+          }
+          requestAnimationFrame(frame);
+        }
+
+        // =====================================================================
+        // SANCTUARY SESSION, MICRO-JOURNAL COMPOSER & ARCHIVE WIRING
+        // =====================================================================
+        function enterSanctuary(username, remember) {
+          currentUser = username;
+          displayUsername.textContent = username;
+          userAvatar.textContent = username.charAt(0).toUpperCase();
+          document.querySelector("#journal-owner-subtitle").textContent =
+            `${username}'s personal winter reflections — stored safely in this browser`;
+
+          if (remember) {
+            localStorage.setItem(REMEMBER_KEY, username);
+            sessionStorage.setItem(SESSION_KEY, username);
+          } else {
+            localStorage.removeItem(REMEMBER_KEY);
+            sessionStorage.setItem(SESSION_KEY, username);
+          }
+
+          loadEntriesForUser(username);
+          clearAuthError();
+          authScreen.classList.add("hidden");
+
+          if (journalEntries.length > 0) {
+            const latest = journalEntries[0];
+            activeProjectedId = latest.id;
+            hiddenThought = latest.text;
+          } else {
+            activeProjectedId = null;
+            hiddenThought = "";
+          }
+          noteBtnLabel.textContent = "Write a winter thought";
+
+          if (W && H) {
+            buildBackdrop();
+            refreezeStart = performance.now();
+            hint.classList.remove("hidden");
+          }
+          if (journalEntries.length > 0) {
+            showStatus(
+              `Welcome back, ${username}. Your latest entry rests beneath the frost.`,
+            );
+          } else {
+            showStatus(
+              `Welcome, ${username}. Write a thought or trace the frost.`,
+            );
+          }
+        }
+
+        authForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const username = authUsernameInput.value.trim();
+          const password = authPasswordInput.value;
+          const remember = authRememberCheckbox.checked;
+
+          if (!username) {
+            showAuthError("Please enter a username to open your sanctuary.");
+            authUsernameInput.focus();
+            return;
+          }
+          if (password.length < 3) {
+            showAuthError("Please enter a password (at least 3 characters).");
+            authPasswordInput.focus();
+            return;
+          }
+
+          const users = getUsersMap();
+          const key = username.toLowerCase();
+
+          if (users[key]) {
+            if (users[key].password !== password) {
+              showAuthError(
+                "Incorrect password for this username. Try again or continue as Guest.",
+              );
+              authPasswordInput.focus();
+              return;
+            }
+            enterSanctuary(users[key].displayName, remember);
+          } else {
+            users[key] = {
+              displayName: username,
+              password,
+              createdAt: new Date().toISOString(),
+            };
+            saveUsersMap(users);
+            enterSanctuary(username, remember);
+          }
+        });
+
+        guestEnterBtn.addEventListener("click", () => {
+          enterSanctuary("Guest", false);
+        });
+
+        signOutBtn.addEventListener("click", () => {
+          localStorage.removeItem(REMEMBER_KEY);
+          sessionStorage.removeItem(SESSION_KEY);
+          currentUser = null;
+          hiddenThought = "";
+          activeProjectedId = null;
+          if (W && H) {
+            buildBackdrop();
+            refreezeStart = performance.now();
+          }
+          authPasswordInput.value = "";
+          authScreen.classList.remove("hidden");
+          authUsernameInput.focus();
+        });
+
+        const prompts = [
+          "What are you quietly letting go of before the year turns?",
+          "Write a wish for someone you miss this winter.",
+          "What moment from this season do you want to remember?",
+          "Leave a quiet hope for the days ahead.",
+          "What brings warmth to your evenings right now?",
+        ];
+        let promptIndex = 0;
+        const openNoteBtn = document.querySelector("#open-note");
+        const noteComposer = document.querySelector("#note-composer");
+        const notePromptText = document.querySelector("#note-prompt-text");
+        const noteTitleInput = document.querySelector("#note-title-input");
+        const noteInput = document.querySelector("#note-input");
+        const noteCharCount = document.querySelector("#note-char-count");
+        const noteNewPrompt = document.querySelector("#note-new-prompt");
+        const noteCancel = document.querySelector("#note-cancel");
+        const noteSeal = document.querySelector("#note-seal");
+        const moodPills = document.querySelectorAll(".mood-pill");
+
+        function setSelectedMood(mood) {
+          selectedMood = mood;
+          moodPills.forEach((pill) => {
+            pill.classList.toggle("active", pill.dataset.mood === mood);
+          });
+        }
+
+        moodPills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            setSelectedMood(pill.dataset.mood);
+          });
+        });
+
+        function openComposer(entryToEdit = null) {
+          if (entryToEdit) {
+            editingEntryId = entryToEdit.id;
+            noteTitleInput.value = entryToEdit.title || "";
+            noteInput.value = entryToEdit.text || "";
+            setSelectedMood(entryToEdit.mood || "Quiet Dusk");
+            noteSeal.textContent = "Update & breathe onto glass";
+          } else {
+            editingEntryId = null;
+            noteTitleInput.value = "";
+            noteInput.value = "";
+            setSelectedMood("Quiet Dusk");
+            noteSeal.textContent = "Save & breathe onto glass";
+          }
+          noteCharCount.textContent = `${noteInput.value.length} / 400`;
+          noteComposer.classList.add("open");
+          setTimeout(() => noteInput.focus(), 40);
+        }
+
+        function closeComposer() {
+          noteComposer.classList.remove("open");
+          editingEntryId = null;
+        }
+
+        openNoteBtn.addEventListener("click", () => openComposer(null));
+        noteCancel.addEventListener("click", closeComposer);
+        noteComposer.addEventListener("click", (e) => {
+          if (e.target === noteComposer) closeComposer();
+        });
+
+        noteNewPrompt.addEventListener("click", () => {
+          promptIndex = (promptIndex + 1) % prompts.length;
+          notePromptText.textContent = prompts[promptIndex];
+          noteInput.focus();
+        });
+
+        noteInput.addEventListener("input", () => {
+          noteCharCount.textContent = `${noteInput.value.length} / 400`;
+        });
+
+        noteInput.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeComposer();
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            noteSeal.click();
+          }
+        });
+
+        noteSeal.addEventListener("click", () => {
+          const text = noteInput.value.trim();
+          const title =
+            noteTitleInput.value.trim() ||
+            new Date().toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            });
+
+          if (!text) {
+            closeComposer();
+            return;
+          }
+
+          if (editingEntryId) {
+            const idx = journalEntries.findIndex(
+              (item) => item.id === editingEntryId,
+            );
+            if (idx !== -1) {
+              journalEntries[idx] = {
+                ...journalEntries[idx],
+                title,
+                text,
+                mood: selectedMood,
+                updatedAt: new Date().toISOString(),
+              };
+              activeProjectedId = journalEntries[idx].id;
+            }
+          } else {
+            const newEntry = {
+              id: `entry_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              title,
+              text,
+              mood: selectedMood,
+              createdAt: new Date().toISOString(),
+            };
+            journalEntries.unshift(newEntry);
+            activeProjectedId = newEntry.id;
+          }
+
+          persistEntries();
+          hiddenThought = text;
+          closeComposer();
+
+          if (W && H) {
+            buildBackdrop();
+          }
+          refreezeStart = performance.now();
+          hint.classList.remove("hidden");
+          showStatus(
+            "Saved to your journal & breathed onto the glass. Wipe to read.",
+          );
+          if (journalModal.classList.contains("open")) {
+            renderJournalList();
+          }
+        });
+
+        const openJournalBtn = document.querySelector("#open-journal");
+        const journalModal = document.querySelector("#journal-modal");
+        const journalCloseBtn = document.querySelector("#journal-close-btn");
+        const journalNewEntryBtn = document.querySelector(
+          "#journal-new-entry-btn",
+        );
+        const journalSearch = document.querySelector("#journal-search");
+        const journalMoodFilter = document.querySelector(
+          "#journal-mood-filter",
+        );
+        const journalList = document.querySelector("#journal-list");
+        const journalStatsText = document.querySelector("#journal-stats-text");
+        const exportTxtBtn = document.querySelector("#export-txt-btn");
+        const exportJsonBtn = document.querySelector("#export-json-btn");
+
+        function formatEntryTimestamp(iso) {
+          try {
+            const d = new Date(iso);
+            return d.toLocaleString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          } catch {
+            return "";
+          }
+        }
+
+        function renderJournalList() {
+          const query = journalSearch.value.trim().toLowerCase();
+          const moodFilter = journalMoodFilter.value;
+
+          const filtered = journalEntries.filter((entry) => {
+            const matchesMood =
+              moodFilter === "ALL" || entry.mood === moodFilter;
+            const matchesQuery =
+              !query ||
+              (entry.title && entry.title.toLowerCase().includes(query)) ||
+              (entry.text && entry.text.toLowerCase().includes(query));
+            return matchesMood && matchesQuery;
+          });
+
+          journalStatsText.textContent = `${journalEntries.length} ${journalEntries.length === 1 ? "entry" : "entries"} stored for ${currentUser || "Guest"}`;
+
+          if (filtered.length === 0) {
+            journalList.innerHTML = `
+              <div class="journal-empty">
+                <strong>No reflections found</strong>
+                ${
+                  journalEntries.length === 0
+                    ? "Your winter journal is waiting. Write a thought and breathe it onto the frosted glass to begin."
+                    : "No saved reflections match your current search or atmosphere filter."
+                }
+              </div>
+            `;
+            return;
+          }
+
+          journalList.innerHTML = "";
+          for (const entry of filtered) {
+            const card = document.createElement("article");
+            card.className =
+              "entry-card" +
+              (entry.id === activeProjectedId ? " projected" : "");
+
+            const top = document.createElement("div");
+            top.className = "entry-top";
+
+            const titleRow = document.createElement("div");
+            titleRow.className = "entry-title-row";
+
+            const titleEl = document.createElement("h4");
+            titleEl.className = "entry-title";
+            titleEl.textContent = entry.title || "Untitled Reflection";
+
+            const moodTag = document.createElement("span");
+            moodTag.className = "entry-mood-tag";
+            moodTag.textContent = entry.mood || "Quiet Dusk";
+
+            titleRow.append(titleEl, moodTag);
+
+            const dateEl = document.createElement("span");
+            dateEl.className = "entry-date";
+            dateEl.textContent = formatEntryTimestamp(entry.createdAt);
+
+            top.append(titleRow, dateEl);
+
+            const bodyEl = document.createElement("p");
+            bodyEl.className = "entry-text";
+            bodyEl.textContent = entry.text;
+
+            const actions = document.createElement("div");
+            actions.className = "entry-actions";
+
+            const projectBtn = document.createElement("button");
+            projectBtn.type = "button";
+            projectBtn.className = "entry-btn project-btn";
+            projectBtn.textContent =
+              entry.id === activeProjectedId
+                ? "On glass now"
+                : "Project onto glass";
+            projectBtn.addEventListener("click", () => {
+              activeProjectedId = entry.id;
+              hiddenThought = entry.text;
+              if (W && H) buildBackdrop();
+              refreezeStart = performance.now();
+              hint.classList.remove("hidden");
+              journalModal.classList.remove("open");
+              showStatus(
+                `"${entry.title}" is hidden beneath the frost. Wipe to reveal.`,
+              );
+            });
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "entry-btn";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", () => {
+              journalModal.classList.remove("open");
+              openComposer(entry);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "entry-btn delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", () => {
+              journalEntries = journalEntries.filter((e) => e.id !== entry.id);
+              persistEntries();
+              if (activeProjectedId === entry.id) {
+                activeProjectedId = null;
+                hiddenThought = "";
+                if (W && H) buildBackdrop();
+              }
+              renderJournalList();
+            });
+
+            actions.append(projectBtn, editBtn, deleteBtn);
+            card.append(top, bodyEl, actions);
+            journalList.appendChild(card);
+          }
+        }
+
+        openJournalBtn.addEventListener("click", () => {
+          renderJournalList();
+          journalModal.classList.add("open");
+        });
+
+        journalCloseBtn.addEventListener("click", () => {
+          journalModal.classList.remove("open");
+        });
+
+        journalModal.addEventListener("click", (e) => {
+          if (e.target === journalModal) {
+            journalModal.classList.remove("open");
+          }
+        });
+
+        journalNewEntryBtn.addEventListener("click", () => {
+          journalModal.classList.remove("open");
+          openComposer(null);
+        });
+
+        journalSearch.addEventListener("input", renderJournalList);
+        journalMoodFilter.addEventListener("change", renderJournalList);
+
+        function triggerFileDownload(filename, content, mimeType) {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        exportTxtBtn.addEventListener("click", () => {
+          if (journalEntries.length === 0) {
+            showStatus("No entries to export yet.");
+            return;
+          }
+          const lines = [
+            `BEYOND. — WINTER JOURNAL ARCHIVE`,
+            `Keeper: ${currentUser || "Guest"}`,
+            `Exported: ${new Date().toLocaleString()}`,
+            `==================================================`,
+            ``,
+          ];
+          for (const entry of journalEntries) {
+            lines.push(`[${entry.mood}] ${entry.title}`);
+            lines.push(`Date: ${formatEntryTimestamp(entry.createdAt)}`);
+            lines.push(entry.text);
+            lines.push(`--------------------------------------------------`);
+            lines.push(``);
+          }
+          triggerFileDownload(
+            `beyond-journal-${(currentUser || "guest").toLowerCase()}.txt`,
+            lines.join("\n"),
+            "text/plain;charset=utf-8",
+          );
+        });
+
+        exportJsonBtn.addEventListener("click", () => {
+          if (journalEntries.length === 0) {
+            showStatus("No entries to export yet.");
+            return;
+          }
+          const payload = {
+            app: "Beyond. Winter Sanctuary",
+            keeper: currentUser || "Guest",
+            exportedAt: new Date().toISOString(),
+            entries: journalEntries,
+          };
+          triggerFileDownload(
+            `beyond-journal-${(currentUser || "guest").toLowerCase()}.json`,
+            JSON.stringify(payload, null, 2),
+            "application/json;charset=utf-8",
+          );
+        });
+
+        // Start resize observer & animation loop only after all helpers/handlers are defined
+        new ResizeObserver(resize).observe(glass);
+        resize();
+        requestAnimationFrame(frame);
+
+        // Restore remembered or session user after canvas is initialized
+        const rememberedUser = localStorage.getItem(REMEMBER_KEY);
+        const sessionUser = sessionStorage.getItem(SESSION_KEY);
+        const activeUser = rememberedUser || sessionUser;
+        if (activeUser) {
+          authUsernameInput.value = activeUser;
+          enterSanctuary(activeUser, Boolean(rememberedUser));
+        }
+      })();
+
+      // Warm Touch – Custom Cursor
+      (() => {
+        const glass = document.querySelector("#glass");
+        const brushSize = document.querySelector("#brush-size");
+
+        const cursorCanvas = document.createElement("canvas");
+        const ctx = cursorCanvas.getContext("2d");
+
+        function updateCursor() {
+          const diameter = Number(brushSize.value);
+          const size = Math.max(24, diameter + 12);
+          const center = size / 2;
+
+          cursorCanvas.width = size;
+          cursorCanvas.height = size;
+
+          const glow = ctx.createRadialGradient(
+            center,
+            center,
+            0,
+            center,
+            center,
+            center,
+          );
+
+          glow.addColorStop(0, "rgba(255, 239, 210, 0.35)");
+          glow.addColorStop(0.2, "rgba(255, 218, 175, 0.22)");
+          glow.addColorStop(0.5, "rgba(255, 190, 135, 0.15)");
+          glow.addColorStop(1, "rgba(255, 190, 135, 0)");
+
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.beginPath();
+          ctx.arc(center, center, 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 248, 230, 0.25)";
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(90, 65, 50, 0.15)";
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+
+          const cursorImage = cursorCanvas.toDataURL("image/png");
+
+          glass.style.cursor = `url("${cursorImage}") ${Math.floor(center)} ${Math.floor(center)}, crosshair`;
+        }
+
+        brushSize.addEventListener("input", updateCursor);
+
+        updateCursor();
+      })();
+
+      // Gentle Winter Evening Wind & Crystal Chime Synthesizer (Web Audio API)
+      (() => {
+        const toggleBtn = document.querySelector("#ambient-toggle");
+        const iconOff = document.querySelector("#sound-icon-off");
+        const iconOn = document.querySelector("#sound-icon-on");
+        const soundLabel = document.querySelector("#sound-label");
+        const snowfallInput = document.querySelector("#snowfall");
+
+        let audioCtx = null;
+        let masterGain = null;
+        let windFilter = null;
+        let chimeTimer = null;
+        let isPlaying = false;
+
+        function initAudio() {
+          if (audioCtx) return;
+          const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+
+          const bufferSize = audioCtx.sampleRate * 3;
+          const noiseBuffer = audioCtx.createBuffer(
+            1,
+            bufferSize,
+            audioCtx.sampleRate,
+          );
+          const data = noiseBuffer.getChannelData(0);
+          let b0 = 0,
+            b1 = 0,
+            b2 = 0,
+            b3 = 0,
+            b4 = 0,
+            b5 = 0,
+            b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.969 * b2 + white * 0.153852;
+            b3 = 0.8665 * b3 + white * 0.3104856;
+            b4 = 0.55 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.016898;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+            b6 = white * 0.115926;
+          }
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          noise.loop = true;
+
+          windFilter = audioCtx.createBiquadFilter();
+          windFilter.type = "bandpass";
+          windFilter.frequency.setValueAtTime(320, audioCtx.currentTime);
+          windFilter.Q.setValueAtTime(2.4, audioCtx.currentTime);
+
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.setValueAtTime(0.11, audioCtx.currentTime);
+          lfoGain.gain.setValueAtTime(110, audioCtx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(windFilter.frequency);
+
+          const windGain = audioCtx.createGain();
+          windGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+
+          noise.connect(windFilter);
+          windFilter.connect(windGain);
+          windGain.connect(masterGain);
+
+          noise.start();
+          lfo.start();
+        }
+
+        function triggerFrostChime() {
+          if (!isPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+          const freq = notes[Math.floor(Math.random() * notes.length)];
+
+          const osc = audioCtx.createOscillator();
+          const chimeGain = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+
+          chimeGain.gain.setValueAtTime(0.0001, now);
+          chimeGain.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+
+          osc.connect(chimeGain);
+          chimeGain.connect(masterGain);
+
+          osc.start(now);
+          osc.stop(now + 3.8);
+
+          const nextDelay = 3500 + Math.random() * 5500;
+          chimeTimer = setTimeout(triggerFrostChime, nextDelay);
+        }
+
+        snowfallInput.addEventListener("input", () => {
+          if (windFilter && audioCtx) {
+            const level = Number(snowfallInput.value) / 100;
+            windFilter.frequency.setTargetAtTime(
+              240 + level * 220,
+              audioCtx.currentTime,
+              0.3,
+            );
+          }
+        });
+
+        toggleBtn.addEventListener("click", async () => {
+          initAudio();
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+          }
+
+          isPlaying = !isPlaying;
+          toggleBtn.setAttribute("aria-pressed", String(isPlaying));
+
+          if (isPlaying) {
+            iconOff.style.display = "none";
+            iconOn.style.display = "block";
+            soundLabel.textContent = "Winter wind";
+            masterGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.6);
+            clearTimeout(chimeTimer);
+            chimeTimer = setTimeout(triggerFrostChime, 1400);
+          } else {
+            iconOff.style.display = "block";
+            iconOn.style.display = "none";
+            soundLabel.textContent = "Stillness";
+            masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.4);
+            clearTimeout(chimeTimer);
+          }
+        });
+      })();
+    </script>
+  </body>
+  </html>
